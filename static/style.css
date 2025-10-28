@@ -583,6 +583,11 @@ body {
   background: rgba(102, 126, 234, 0.2);
 }
 
+.nav-link.active {
+  color: #fff;
+  background: rgba(102, 126, 234, 0.3);
+}
+
 .logout-btn {
   background: linear-gradient(135deg, #ef4444, #f87171);
   border: none;
@@ -607,6 +612,12 @@ body {
   display: flex;
   flex-direction: column;
   gap: 3rem;
+}
+
+.app-main {
+  position: relative;
+  z-index: 5;
+  padding-top: 5.5rem;
 }
 
 .section {
@@ -915,6 +926,11 @@ h2 {
   background: rgba(30, 30, 50, 0.6);
   border-radius: 16px;
   text-align: center;
+}
+
+.empty-state {
+  text-align: center;
+  color: #a0aec0;
 }
 
 .add-block {

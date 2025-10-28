@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Habit Tracker{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="app-body">
+  <div class="bg-gradient" aria-hidden="true"></div>
+  <div class="bg-overlay" aria-hidden="true"></div>
+  <div class="particles" aria-hidden="true">
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+  </div>
+
+  <header class="navbar">
+    <div class="nav-left">
+      <span class="logo">Habit Tracker</span>
+      {% if session.get('user_id') %}
+        <a href="{{ url_for('dashboard') }}" class="nav-link{% if request.endpoint == 'dashboard' %} active{% endif %}">Главная</a>
+        <a href="{{ url_for('settings') }}" class="nav-link{% if request.endpoint == 'settings' %} active{% endif %}">Настройки</a>
+      {% endif %}
+    </div>
+    <div class="nav-right">
+      {% if session.get('user_email') %}
+        <span class="email">{{ session['user_email'] }}</span>
+        <form method="post" action="{{ url_for('logout') }}">
+          <button type="submit" class="logout-btn">Выйти</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="nav-link">Войти</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="app-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="alerts">
+          {% for category, message in messages %}
+            <div class="alert alert--{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" integrity="sha384-xcAUhTJKPrFaFDUszIofw6iOYyR6zMkwPN0OZKWRYJUJy8obK2WxQZxJpVsQt1zY" crossorigin="anonymous"></script>
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

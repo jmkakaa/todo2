@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HT • Вход</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="game-auth">
+
+  <!-- ГРАДИЕНТНЫЙ ФОН С ЭФФЕКТОМ -->
+  <div class="bg-gradient"></div>
+  <div class="bg-overlay"></div>
+
+  <!-- ПАРТИКЛЫ / АНИМАЦИЯ -->
+  <div class="particles">
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+  </div>
+
+  <div class="auth-container">
+    <div class="auth-card">
+      <!-- ЛОГОТИП — PS5-СТИЛЬ -->
+      <div class="logo-glow">
+        <div class="logo-circle">
+          <span class="logo-icon">HT</span>
+        </div>
+      </div>
+
+      <h1 class="title-glow">Habit Tracker</h1>
+      <p class="subtitle">Твой прогресс. Твоя игра.</p>
+
+      <!-- FLASH СООБЩЕНИЯ -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="alerts">
+            {% for cat, msg in messages %}
+              <div class="alert alert--{{ cat }}">
+                <span class="alert-icon">
+                  {% if cat == 'success' %}Trophy{% elif cat == 'error' %}Warning{% else %}Info{% endif %}
+                </span>
+                {{ msg }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <!-- ФОРМЫ -->
+      <div class="form-wrapper" id="formWrapper">
+        <!-- ВХОД -->
+        <div class="form-slide active" id="login">
+          <form method="post" action="{{ url_for('login') }}" class="auth-form">
+            <div class="input-field">
+              <input type="email" name="email" placeholder=" " required autocomplete="email">
+              <label>Email</label>
+              <div class="input-line"></div>
+            </div>
+            <div class="input-field">
+              <input type="password" name="password" placeholder=" " required autocomplete="current-password">
+              <label>Пароль</label>
+              <div class="input-line"></div>
+              <button type="button" class="eye-toggle" onclick="togglePass(this)">Eye</button>
+            </div>
+            <button type="submit" class="btn-primary">
+              <span>Войти</span>
+              <div class="btn-glow"></div>
+            </button>
+          </form>
+          <p class="form-switch">
+            Нет аккаунта? <a href="#" onclick="switchTo('register')">Создать</a>
+          </p>
+        </div>
+
+        <!-- РЕГИСТРАЦИЯ -->
+        <div class="form-slide" id="register">
+          <form method="post" action="{{ url_for('register') }}" class="auth-form">
+            <div class="input-field">
+              <input type="email" name="email" placeholder=" " required autocomplete="email">
+              <label>Email</label>
+              <div class="input-line"></div>
+            </div>
+            <div class="input-field">
+              <input type="password" name="password" placeholder=" " required minlength="6" autocomplete="new-password">
+              <label>Пароль</label>
+              <div class="input-line"></div>
+              <button type="button" class="eye-toggle" onclick="togglePass(this)">Eye</button>
+            </div>
+            <button type="submit" class="btn-secondary">
+              <span>Создать аккаунт</span>
+              <div class="btn-glow"></div>
+            </button>
+          </form>
+          <p class="form-switch">
+            Уже есть аккаунт? <a href="#" onclick="switchTo('login')">Войти</a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ДОПОЛНИТЕЛЬНЫЕ КАРТОЧКИ — XBOX-STYLE -->
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="card-icon">Chart</div>
+        <h3>Статистика</h3>
+        <p>Следи за прогрессом в реальном времени</p>
+      </div>
+      <div class="feature-card">
+        <div class="card-icon">Bell</div>
+        <h3>Напоминания</h3>
+        <p>Не пропусти ни одного дня</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- СКРИПТЫ -->
+  <script>
+    function switchTo(form) {
+      document.querySelectorAll('.form-slide').forEach(f => f.classList.remove('active'));
+      document.getElementById(form).classList.add('active');
+    }
+
+    function togglePass(btn) {
+      const input = btn.previousElementSibling.previousElementSibling;
+      const type = input.type === 'password' ? 'text' : 'password';
+      input.type = type;
+      btn.textContent = type === 'password' ? 'Eye' : 'Hidden';
+    }
+
+    // Анимация появления
+    window.addEventListener('load', () => {
+      document.querySelector('.auth-card').style.opacity = '1';
+      document.querySelector('.auth-card').style.transform = 'translateY(0)';
+    });
+  </script>
+</body>
+</html>

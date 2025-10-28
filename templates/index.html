@@ -1,0 +1,74 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="dashboard">
+  <section class="section habits-section">
+    <h2>Привычки</h2>
+    <div class="habit-list" id="habit-list">
+      {% for h in habits %}
+      <label class="habit-item">
+        <input type="checkbox" data-id="{{ h.id }}" {% if h.done %}checked{% endif %}>
+        <span>{{ h.name }} {% if h.quantity %}({{ h.quantity }} раз){% endif %}</span>
+        <small>{{ h.frequency }}{% if h.days %} ({{ h.days }}){% endif %}{% if h.reminder_time %}, {{ h.reminder_time }}{% endif %}</small>
+      </label>
+      {% endfor %}
+    </div>
+    <button id="add-habit-btn">Добавить привычку</button>
+    <!-- Модальное окно для добавления привычки -->
+    <div class="modal" id="add-habit-modal" style="display:none;">
+      <div class="modal-content">
+        <form id="add-habit-form">
+          <div class="input-field">
+            <input type="text" name="name" placeholder=" " required>
+            <label>Имя привычки</label>
+            <div class="input-line"></div>
+          </div>
+          <div class="input-field">
+            <select name="frequency">
+              <option value="daily">Ежедневно</option>
+              <option value="weekly">Еженедельно</option>
+            </select>
+            <label>Частота</label>
+          </div>
+          <div class="input-field">
+            <input type="text" name="days" placeholder=" " >
+            <label>Дни (Mon,Tue,... для еженедельно)</label>
+            <div class="input-line"></div>
+          </div>
+          <div class="input-field">
+            <input type="number" name="quantity" placeholder=" " >
+            <label>Количество (опционально)</label>
+            <div class="input-line"></div>
+          </div>
+          <div class="input-field">
+            <input type="time" name="reminder_time" >
+            <label>Время напоминания</label>
+          </div>
+          <button type="submit" class="btn-primary">Добавить</button>
+        </form>
+        <button class="close-modal" onclick="document.getElementById('add-habit-modal').style.display='none'">Закрыть</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section weight-section">
+    <h2>Отслеживание веса</h2>
+    <div class="chart-container">
+      <canvas id="weight-chart" data-weights="{{ weights | tojson | safe }}"></canvas>
+    </div>
+    <div class="weight-list">
+      {% for w in weights %}
+      <div class="weight-item">{{ w.date }} — {{ w.value }} кг</div>
+      {% endfor %}
+    </div>
+    <div class="add-block">
+      <input id="new-weight" type="number" step="0.1" placeholder="Введите вес">
+      <button id="add-weight">Добавить</button>
+    </div>
+  </section>
+
+  <section class="section calendar-section">
+    <h2>Календарь</h2>
+    <div id="calendar"></div>
+  </section>
+</div>
+{% endblock %}

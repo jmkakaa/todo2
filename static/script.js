@@ -1,8 +1,24 @@
 // Тоггл привычки
-function toggleHandler(e) {
-  fetch('/api/habit/toggle/' + e.target.dataset.id, {method:'POST'});
+async function toggleHandler(e) {
+  const checkbox = e.target;
+  try {
+    const res = await fetch(`/api/habit/toggle/${checkbox.dataset.id}`, { method: 'POST' });
+    if (!res.ok) {
+      throw new Error('Failed to toggle habit');
+    }
+    const data = await res.json();
+    if (!data.ok) {
+      throw new Error(data.error || 'Ошибка при обновлении привычки');
+    }
+    checkbox.checked = Boolean(data.done);
+  } catch (error) {
+    console.error(error);
+    checkbox.checked = !checkbox.checked;
+    alert('Не удалось обновить привычку. Попробуйте ещё раз.');
+  }
 }
-document.querySelectorAll('[data-id]')?.forEach(cb => {
+
+document.querySelectorAll('[data-id]')?.forEach((cb) => {
   cb.addEventListener('change', toggleHandler);
 });
 
@@ -22,18 +38,26 @@ document.getElementById('add-habit-form')?.addEventListener('submit', async (e) 
   });
   if (res.ok) {
     location.reload();
+    return;
   }
+  const body = await res.json().catch(() => ({}));
+  alert(body.error || 'Не удалось добавить привычку');
 });
 
 // Добавить вес
 document.getElementById('add-weight')?.addEventListener('click', async () => {
   const val = parseFloat(document.getElementById('new-weight').value);
   if (isNaN(val)) return;
-  await fetch('/api/weight/add', {
+  const res = await fetch('/api/weight/add', {
     method: 'POST', headers: {'Content-Type':'application/json'},
     body: JSON.stringify({value: val})
   });
-  location.reload();
+  if (res.ok) {
+    location.reload();
+    return;
+  }
+  const body = await res.json().catch(() => ({}));
+  alert(body.error || 'Не удалось сохранить вес');
 });
 
 // Рендер графика веса
@@ -41,6 +65,10 @@ let weightChart;
 function renderWeightChart() {
   const ctx = document.getElementById('weight-chart');
   if (!ctx) return;
+  if (typeof Chart === 'undefined') {
+    console.warn('Chart.js не загружен');
+    return;
+  }
   const weights = JSON.parse(ctx.dataset.weights || '[]');
   const labels = weights.map(w => w.date);
   const data = weights.map(w => w.value);
@@ -68,8 +96,13 @@ function renderWeightChart() {
 // Рендер календаря
 async function renderCalendar() {
   const cal = document.getElementById('calendar');
+  if (!cal) return;
   cal.innerHTML = '';
   const res = await fetch('/api/calendar');
+  if (!res.ok) {
+    cal.textContent = 'Не удалось загрузить календарь';
+    return;
+  }
   const data = await res.json();
   const today = new Date();
   const month = today.getMonth();

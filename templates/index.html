@@ -4,13 +4,17 @@
   <section class="section habits-section">
     <h2>Привычки</h2>
     <div class="habit-list" id="habit-list">
-      {% for h in habits %}
-      <label class="habit-item">
-        <input type="checkbox" data-id="{{ h.id }}" {% if h.done %}checked{% endif %}>
-        <span>{{ h.name }} {% if h.quantity %}({{ h.quantity }} раз){% endif %}</span>
-        <small>{{ h.frequency }}{% if h.days %} ({{ h.days }}){% endif %}{% if h.reminder_time %}, {{ h.reminder_time }}{% endif %}</small>
-      </label>
-      {% endfor %}
+      {% if habits %}
+        {% for h in habits %}
+        <label class="habit-item">
+          <input type="checkbox" data-id="{{ h.id }}" {% if h.done %}checked{% endif %}>
+          <span>{{ h.name }}{% if h.quantity %} ({{ h.quantity }} раз){% endif %}</span>
+          <small>{{ 'Ежедневно' if h.frequency == 'daily' else 'Еженедельно' }}{% if h.days %} ({{ h.days }}){% endif %}{% if h.reminder_time %}, {{ h.reminder_time }}{% endif %}</small>
+        </label>
+        {% endfor %}
+      {% else %}
+        <p class="empty-state">У вас пока нет привычек. Добавьте первую!</p>
+      {% endif %}
     </div>
     <button id="add-habit-btn">Добавить привычку</button>
     <!-- Модальное окно для добавления привычки -->
@@ -56,9 +60,13 @@
       <canvas id="weight-chart" data-weights="{{ weights | tojson | safe }}"></canvas>
     </div>
     <div class="weight-list">
-      {% for w in weights %}
-      <div class="weight-item">{{ w.date }} — {{ w.value }} кг</div>
-      {% endfor %}
+      {% if weights %}
+        {% for w in weights %}
+        <div class="weight-item">{{ w.date }} — {{ '%.1f'|format(w.value|float) }} кг</div>
+        {% endfor %}
+      {% else %}
+        <p class="empty-state">Пока нет записей веса.</p>
+      {% endif %}
     </div>
     <div class="add-block">
       <input id="new-weight" type="number" step="0.1" placeholder="Введите вес">
